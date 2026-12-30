@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>潮汐咖啡 · TIDE COFFEE</title>
+<style>
+:root{--deep:#143c38;--paper:#fff6e4;--orange:#fbad54;--green:#4d7466}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#234c51;color:var(--paper);font:14px/1.55 'Microsoft YaHei','PingFang SC',sans-serif;overflow:hidden}
+button,input{font:inherit;cursor:pointer}button{border:0;color:inherit;background:none;border-radius:12px;padding:9px 15px;transition:.16s}button:hover{background:#ffffff25;transform:translateY(-1px)}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #e98f38}
+[hidden]{display:none!important}#view,#hud,#loading{position:fixed;inset:0;width:100%;height:100%}#view,#stick{touch-action:none}#view{cursor:grab}#view:active{cursor:grabbing}
+#hud{pointer-events:none;background:linear-gradient(#00191839,transparent 18%,transparent 78%,#1521276e)}#hud button,#stick{pointer-events:auto}
+#top,#controls,.row,.tools,.logo,.keys,.tabs{display:flex;align-items:center;gap:9px}#top,#controls,.row{justify-content:space-between}
+#top{margin:22px 26px;align-items:flex-start}.panel,.tools,#task,#prompt,#hint,.keys,#stamp{background:#0d322fed;box-shadow:0 6px 26px #10282427;border:1px solid #fff4d631;backdrop-filter:blur(10px)}
+.panel{padding:12px 18px 12px 13px;border-radius:18px}.logo{gap:12px}.emblem{width:44px;height:44px;display:grid;place-items:center;background:#ffd99d;border-radius:50%;color:var(--deep);font-size:23px}
+h1{margin:0;letter-spacing:4px;font-size:19px;line-height:1.35}small{font:11px/1.35 Consolas,monospace;letter-spacing:2px;color:#e9c999}
+.tools{border-radius:15px;padding:5px;gap:1px}.tools button{font-size:13px;padding:8px 12px}
+#task{display:flex;align-items:center;width:max-content;max-width:340px;margin-top:10px;padding:10px 15px;border-radius:14px;gap:14px}#task b{color:var(--orange);font:16px Consolas}#todo{font-size:13px}
+#prompt,#hint,#stamp{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;font-weight:bold;padding:12px 19px;border-radius:24px;white-space:nowrap;background:var(--paper);color:var(--deep);font-size:15px}
+#prompt:hover{transform:translateX(-50%) scale(1.04)}#hint{bottom:auto;top:16%;white-space:normal;text-align:center;min-width:250px;max-width:85%;font-weight:500}#stamp{bottom:8%;font-size:12px;color:var(--paper);background:#0d322fcf}
+#controls{position:absolute;bottom:20px;left:24px;right:24px}.keys{padding:9px 15px;border-radius:13px;font-size:12px}kbd{font:600 12px Consolas;padding:4px 7px;border:1px solid #ffffff58;border-radius:5px;background:#ffffff13}#prompt kbd{background:var(--deep);color:white;padding:5px 8px;margin-right:8px}
+#spot{position:absolute;transform:translate(-50%,-100%);background:#ffda95;color:#41321e;border:2px solid #fff2d8;padding:5px 14px;font-size:13px;font-weight:bold;border-radius:22px;box-shadow:0 4px 20px #0003;white-space:nowrap}
+#spot:after{content:'';position:absolute;bottom:-10px;left:calc(50% - 7px);border:7px solid transparent;border-top-color:#fff2d8;border-bottom:0}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;background:white;box-shadow:0 0 4px #0008;border-radius:50%}
+#stick,#mobile{display:none}#stick{position:absolute;left:23px;bottom:25px;width:106px;height:106px;border-radius:50%;background:#112e335c;border:2px solid #ffffff8c}
+#knob{position:absolute;left:31px;top:31px;width:40px;height:40px;border-radius:50%;background:#fff4dcd6}
+#overlay,#fallback,#loading{position:fixed;inset:0;display:grid;place-items:center;background:#071c20a8;z-index:4;backdrop-filter:blur(5px)}
+#loading{background:#123631;letter-spacing:3px}#fallback{z-index:10;padding:20px;background:#123631}
+.sheet{color:var(--deep);background:var(--paper);width:min(455px,93vw);max-height:93vh;overflow:auto;border-radius:24px;padding:24px;box-shadow:0 22px 90px #03151255}
+.sheet small{color:#916238}.sheet h2{margin:2px 0 10px;font-size:25px}.sheet p{color:#587268;margin:8px 0 15px}.sheet button{background:#ebdfc8;color:var(--deep);font-weight:bold}.sheet button:hover,.sheet button.on{background:#194b43;color:white}.sheet .exit{border-radius:50%;width:35px;height:35px;padding:0;font-size:20px}
+.drink{display:flex;align-items:center;gap:13px;width:100%;text-align:left;margin:9px 0;padding:14px!important}.drink span{flex:1}.drink em{width:27px;height:27px;border-radius:50%;border:5px solid #fff5de;box-shadow:0 1px 6px #67432b50}.drink i{font-style:normal;font-weight:normal;opacity:.76;font-size:12px}
+#lab{width:min(770px,94vw)}.columns{display:grid;grid-template-columns:1.05fr 1fr;gap:21px;align-items:center}#gs{width:100%;border-radius:15px;display:block;background:radial-gradient(#285755,#0d222b);touch-action:none;cursor:grab}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:14px}.tabs button{padding:8px 5px}
+input[type=range]{width:100%;accent-color:#17675c;margin:8px 0 12px}#metric{border-radius:10px;padding:10px;background:#e8dfc9;font-size:13px}#print{width:100%;border-radius:11px}#post{width:min(820px,94vw)}a{color:var(--deep);font-weight:bold}
+@media(pointer:coarse),(max-width:790px){#stick,#mobile{display:flex}#controls{display:none}#mobile{position:absolute;right:18px;bottom:24px;gap:8px}#mobile button{background:#123835d9;border:1px solid #fff4;padding:12px}#top{margin:10px}.emblem{display:none}.tools{max-width:47vw;flex-wrap:wrap;justify-content:center}.tools button{padding:6px 8px;font-size:12px}.panel{padding:9px 13px}h1{font-size:16px}#task{max-width:46vw;font-size:11px;gap:6px;padding:7px 9px}#task b,#todo{font-size:11px}#hint{top:24%}#prompt{bottom:24%}#stamp{bottom:18%}.sheet{padding:16px}.columns{grid-template-columns:1fr;gap:10px}#gs{width:min(60vw,30vh);margin:auto}}
+</style></head>
+<body><canvas id="view"></canvas>
+<div id="hud">
+<div id="top"><div><div class="panel logo"><div class="emblem"><svg width="34" height="34" viewBox="0 0 40 40" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M7 16H28V20Q28 30 18 30T7 20Z M28 17Q37 15 34 22Q32 26 27 24 M5 33H32 M12 11Q17 8 13 5 M20 11Q25 8 21 5"/></svg></div><div><h1>潮汐咖啡</h1><small>TIDE COFFEE</small></div></div>
+<div id="task"><b id="stage"></b><span id="todo"></span></div></div>
+<div class="tools"><button id="day">☀ 午后</button><button id="pov">第三人称</button><button id="labBtn">3DGS 展台</button><button id="shot">拍照</button><button id="help">?</button></div></div>
+<div id="dot" hidden></div><div id="spot"></div><button id="prompt" hidden></button><div id="hint" hidden></div><div id="stamp" hidden></div>
+<div id="controls"><div class="keys"><kbd>W A S D</kbd> 行走 <kbd>鼠标拖动</kbd> 转向 <kbd>Shift</kbd> 奔跑 <kbd>空格</kbd> 跳跃</div><div class="keys"><kbd>E</kbd> 互动 <kbd>V</kbd> 视角 <kbd>T</kbd> 时段 <kbd>R</kbd> 回门口</div></div>
+<div id="stick"><div id="knob"></div></div><div id="mobile"><button id="back">复位</button><button id="action">互动</button></div></div>
+<div id="loading">TIDE COFFEE　·　正在布置咖啡厅</div>
+<div id="fallback" hidden><div>当前浏览器未能启动 WebGL。请在开启硬件加速的 Chrome 或 Edge 中打开。<br><button onclick="openLab()">查看独立 3DGS 展台</button></div></div>
+<div id="overlay" hidden>
+<div id="menu" class="sheet" hidden><div class="row"><small>TIDE / COFFEE BAR</small><button class="exit">×</button></div><h2>今天，想喝点什么？</h2><p>选择一杯饮品，等咖啡师做好后在吧台取杯。仅为虚拟体验。</p>
+<button class="drink"><em style="background:#bf7542"></em><span>海盐拿铁<br><i>Sea Salt Latte · 绵密奶泡</i></span>26</button>
+<button class="drink"><em style="background:#93aa54"></em><span>山茶抹茶<br><i>Matcha Latte · 清新茶香</i></span>28</button>
+<button class="drink"><em style="background:#623b31"></em><span>晚霞可可<br><i>Sunset Cocoa · 浓郁可可</i></span>24</button></div>
+<div class="sheet" id="guide" hidden><div class="row"><small>VISITOR GUIDE</small><button class="exit">×</button></div><h2>海边的一小时</h2>
+<p>沿金色标记走进自动门，去吧台点单。制作完成后按 E 取杯，再到任意座椅旁坐下品尝。</p><p>鼠标按住拖动看向四周，滚轮调距离。WASD 随镜头移动。Q / ← 和 → 可转向，V 切换第一人称。按 R 返回门口，订单保留。手机用左下摇杆和右侧滑动。</p><p>左侧展台可旋转神经渲染的咖啡杯，右侧唱机可开关海浪声。拍照键导出无界面的纪念照。Esc 关闭面板。</p><button class="exit" style="width:100%;border-radius:10px;font-size:14px">继续漫游</button></div>
+<div class="sheet" id="lab" hidden><div class="row"><small>NEURAL RENDERING / 3DGS</small><button class="exit">×</button></div><h2>一杯咖啡的 5,797 个高斯点</h2>
+<div class="columns"><canvas id="gs" width="410" height="410"></canvas><div>
+<div class="tabs"><button>神经着色</button><button>静态均色</button><button>关键帧插值</button><button>高斯中心</button></div>
+<div class="row">拖动旋转杯子 <output id="angle"></output></div><input id="rot" aria-label="旋转角度" type="range" min="0" max="360">
+<div class="row">展台光照 <output id="timeLabel"></output></div><input id="time" aria-label="光照时间" type="range" min="0" max="100" value="35">
+<div id="metric"></div></div></div>
+<p style="font-size:12px">杯子由 16 个训练视角、5 个时刻拟合。指标为 32 个未见视角与时刻组合的平均值。咖啡厅建筑与人物采用网格实时渲染。</p></div>
+<div class="sheet" id="post" hidden><div class="row"><small>TIDE / SOUVENIR</small><button class="exit">×</button></div><img id="print" alt="咖啡厅纪念照"><div class="row"><p>也可右键或长按保存图片</p><a download="tide-coffee.png" id="save">下载照片</a></div></div>
+</div>
+<script>/*three.min.js*/</script>
+<script>/*ENGINE*/
+const pack=/*MODEL*/;
+</script><script>/*world.js*/</script><script>/*play.js*/</script></body></html>
